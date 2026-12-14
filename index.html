@@ -95,7 +95,11 @@ const CONFIG = {
 
   STORE_NAME: '엘리스플러스',
   INTRO: '행운을 더하고 행복을 나누다! 엘리스플러스',
-  LOGO_URL: '',                         // 프로필 이미지 주소 (없으면 비워두기)
+  LOGO_URL: '',                         // 프로필 이미지 주소 (없으면 비워두기, 예: 'img/logo.png')
+
+  // 상품 사진 폴더: img 폴더에 "상품ID.png" (예: S01.png, C03.jpg) 로 올리면 자동 연결
+  IMG_FOLDER: 'img/',
+  IMG_EXTS: ['png', 'jpg', 'jpeg', 'webp'],
   FOOTER: '© 엘리스플러스 · 행운을 더하고 행복을 나누다.\n만사형통 With 윤규환',
 
   // 섹션 순서·제목. key 는 구글 시트 "구분" 칸에 적는 값과 똑같아야 합니다.
@@ -163,9 +167,22 @@ function render(items) {
       <div class="grid">${s.items.map(it => card(it, s)).join('')}</div>
     </section>`).join('');
 }
+// 사진을 못 찾으면 다음 후보로, 다 실패하면 사진 없이(첫 글자 박스) 표시
+function nextImg(el) {
+  const rest = (el.dataset.next || '').split('|').filter(Boolean);
+  if (!rest.length) { el.remove(); return; }
+  el.dataset.next = rest.slice(1).join('|');
+  el.src = rest[0];
+}
 function card(it, s) {
-  const thumb = it.img
-    ? `<img src="${esc(safeUrl(it.img))}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+  // 사진 후보: ① 시트에 적은 주소 → ② img 폴더의 "상품ID.확장자" (png → jpg → jpeg → webp 순서로 시도)
+  const srcs = [];
+  if (it.img && safeUrl(it.img) !== '#') srcs.push(safeUrl(it.img));
+  const fid = String(it.id || '').replace(/[^\w-]/g, '');
+  if (fid) CONFIG.IMG_EXTS.forEach(ext => srcs.push(CONFIG.IMG_FOLDER + fid + '.' + ext));
+  const thumb = srcs.length
+    ? `<img src="${esc(srcs[0])}" data-next="${esc(srcs.slice(1).join('|'))}" alt="${esc(it.name)}" loading="lazy"
+         referrerpolicy="no-referrer" onerror="nextImg(this)">`
     : '';
   return `<a class="card" href="${esc(safeUrl(it.url))}" data-id="${esc(it.id)}" rel="noopener sponsored">
     <div class="thumb">${esc(String(it.name||'').slice(0,1))}${thumb}
