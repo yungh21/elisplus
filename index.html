@@ -10,7 +10,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="엘리스플러스 | 행운을 더하고 행복을 나누다">
 <meta property="og:description" content="엘리스플러스 제휴상품과 쿠팡·토스·스마트스토어 추천템을 한 곳에서 바로 구매하세요.">
-<meta property="og:image" content="https://내아이디.github.io/shop/og-image.jpg">
+<meta property="og:image" content="https://yungh21.github.io/elisplus/img/S01.png">
+<meta property="og:url" content="https://yungh21.github.io/elisplus/">
 <!-- ▲ og:image 는 반드시 https:// 로 시작하는 전체 주소 (1200x630 이미지 권장) -->
 <style>
   :root{
@@ -29,7 +30,9 @@
   header{text-align:center;padding:34px 20px 24px;background:linear-gradient(180deg,#fffdf7 0%,#f7eedb 100%);
          border-bottom:1px solid var(--gold-light);position:relative}
   header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:var(--gold-light)}
-  header img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line);border:2px solid var(--gold)}
+  header img{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border-radius:16px;border:1px solid var(--gold-light);box-shadow:0 4px 14px rgba(138,106,36,.12);background:var(--card)}
+  header.has-logo{padding-top:16px}
+  header.has-logo h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} /* 로고에 상호가 있어 글자 상호는 숨김 */
   header h1{font-family:"Nanum Myeongjo","Noto Serif KR","AppleMyungjo","Batang",serif;font-size:28px;font-weight:800;
             margin-top:12px;letter-spacing:.02em;color:var(--gold-dark);
             background:linear-gradient(135deg,#8a6a24 0%,#c9a453 45%,#8a6a24 100%);-webkit-background-clip:text;
@@ -95,7 +98,7 @@ const CONFIG = {
 
   STORE_NAME: '엘리스플러스',
   INTRO: '행운을 더하고 행복을 나누다! 엘리스플러스',
-  LOGO_URL: '',                         // 프로필 이미지 주소 (없으면 비워두기, 예: 'img/logo.png')
+  LOGO_URL: 'img/logo.png',                         // 프로필 이미지 주소 (없으면 비워두기, 예: 'img/logo.png')
 
   // 상품 사진 폴더: img 폴더에 "상품ID.png" (예: S01.png, C03.jpg) 로 올리면 자동 연결
   IMG_FOLDER: 'img/',
@@ -206,7 +209,12 @@ document.addEventListener('click', e => {
 $('#storeName').textContent = CONFIG.STORE_NAME;
 $('#intro').innerText = CONFIG.INTRO;
 $('#footer').innerText = CONFIG.FOOTER;
-if (CONFIG.LOGO_URL) $('#logo').src = CONFIG.LOGO_URL; else $('#logo').remove();
+if (CONFIG.LOGO_URL) {
+  $('#logo').onerror = () => { $('#logo').remove(); document.querySelector('header').classList.remove('has-logo'); };
+  $('#logo').src = CONFIG.LOGO_URL;
+  $('#logo').alt = CONFIG.STORE_NAME;
+  document.querySelector('header').classList.add('has-logo');
+} else $('#logo').remove();
 
 // 1) 저장된 목록으로 즉시 표시 → 2) 시트에서 최신 목록 받아 갱신
 (async () => {
